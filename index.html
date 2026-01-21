@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flipkart Clone</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#2874f0; /* Flipkart blue */
+      --accent:#ff9f00;  /* Flipkart orange */
+      --bg:#f1f3f6;
+      --text:#212121;
+      --muted:#878787;
+      --card:#fff;
+      --success:#2ecc71;
+      --danger:#e74c3c;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    /* Navbar */
+    .navbar{
+      position:sticky; top:0; z-index:1000;
+      background:var(--primary);
+      color:#fff;
+      display:flex; align-items:center; gap:16px;
+      padding:10px 16px;
+    }
+    .brand{
+      font-weight:700; letter-spacing:.3px; font-size:20px;
+    }
+    .search{
+      flex:1; display:flex; gap:8px;
+    }
+    .search input{
+      width:100%; padding:10px 12px; border:none; border-radius:4px;
+    }
+    .search button{
+      background:var(--accent); color:#000; border:none; border-radius:4px;
+      padding:10px 14px; font-weight:600; cursor:pointer;
+    }
+    .nav-actions{
+      display:flex; align-items:center; gap:12px;
+    }
+    .nav-btn{
+      background:transparent; border:1px solid rgba(255,255,255,.6);
+      color:#fff; padding:8px 12px; border-radius:4px; cursor:pointer;
+    }
+    .cart-icon{
+      position:relative; cursor:pointer; display:flex; align-items:center; gap:6px;
+    }
+    .badge{
+      position:absolute; top:-6px; right:-10px;
+      background:#fff; color:var(--primary); font-size:12px; font-weight:700;
+      border-radius:999px; padding:2px 6px;
+    }
+
+    /* Categories */
+    .categories{
+      background:#fff; display:grid; grid-template-columns:repeat(8,1fr);
+      gap:12px; padding:12px 16px; border-bottom:1px solid #eaeaea;
+    }
+    .cat{
+      text-align:center; font-size:14px; color:var(--text);
+      cursor:pointer;
+    }
+    .cat img{
+      width:60px; height:60px; object-fit:cover; border-radius:50%; display:block; margin:0 auto 6px;
+      border:1px solid #eee;
+    }
+
+    /* Banner */
+    .banner{
+      margin:16px; border-radius:8px; overflow:hidden;
+    }
+    .banner img{ width:100%; display:block; }
+
+    /* Product grid */
+    .section{
+      margin:0 16px 24px;
+      background:#fff; border-radius:8px; overflow:hidden;
+    }
+    .section-header{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 16px; border-bottom:1px solid #eee;
+    }
+    .section-title{ font-weight:700; }
+    .product-grid{
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:12px; padding:16px;
+    }
+    .card{
+      background:var(--card); border:1px solid #eee; border-radius:8px;
+      display:flex; flex-direction:column; overflow:hidden;
+      transition:box-shadow .2s ease;
+    }
+    .card:hover{ box-shadow:0 6px 18px rgba(0,0,0,.08); }
+    .thumb{
+      height:160px; background:#fafafa; display:flex; align-items:center; justify-content:center;
+    }
+    .thumb img{ max-width:100%; max-height:100%; object-fit:contain; }
+    .info{ padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+    .title{ font-size:14px; font-weight:600; line-height:1.3; }
+    .price-row{ display:flex; align-items:center; gap:8px; }
+    .price{ font-weight:700; }
+    .mrp{ color:var(--muted); text-decoration:line-through; font-size:13px; }
+    .off{ color:var(--success); font-size:12px; font-weight:700; }
+    .rating{
+      display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#fff;
+      background:#388e3c; padding:2px 6px; border-radius:4px; width:max-content;
+    }
+    .add-btn{
+      margin-top:6px; background:var(--primary); color:#fff; border:none; border-radius:4px;
+      padding:8px 10px; cursor:pointer; font-weight:600;
+    }
+
+    /* Cart drawer */
+    .cart-drawer{
+      position:fixed; right:0; top:0; height:100vh; width:360px;
+      background:#fff; box-shadow:-8px 0 24px rgba(0,0,0,.12);
+      transform:translateX(100%); transition:transform .25s ease; z-index:2000;
+      display:flex; flex-direction:column;
+    }
+    .cart-drawer.open{ transform:translateX(0); }
+    .cart-header{
+      padding:14px 16px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;
+    }
+    .cart-items{ flex:1; overflow:auto; padding:12px 16px; display:flex; flex-direction:column; gap:12px; }
+    .cart-item{
+      display:grid; grid-template-columns:64px 1fr auto; gap:10px; align-items:center;
+      border:1px solid #eee; border-radius:8px; padding:8px;
+    }
+    .qty{
+      display:flex; align-items:center; gap:8px;
+    }
+    .qty button{
+      width:24px; height:24px; border:1px solid #ddd; background:#fafafa; cursor:pointer; border-radius:4px;
+    }
+    .cart-footer{
+      border-top:1px solid #eee; padding:12px 16px; display:flex; flex-direction:column; gap:8px;
+    }
+    .total-row{ display:flex; justify-content:space-between; font-weight:700; }
+    .checkout{
+      background:var(--accent); border:none; padding:10px 12px; border-radius:6px; font-weight:700; cursor:pointer;
+    }
+
+    /* Footer */
+    footer{
+      background:#172337; color:#fff; padding:24px 16px; margin-top:24px;
+    }
+    .footer-grid{
+      display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    }
+    .footer-grid h4{ margin:0 0 8px; }
+    .footer-grid a{ color:#fff; font-size:14px; text-decoration:none; display:block; margin:6px 0; opacity:.85; }
+
+    /* Responsive */
+    @media (max-width:1024px){
+      .product-grid{ grid-template-columns:repeat(4,1fr); }
+      .categories{ grid-template-columns:repeat(6,1fr); }
+    }
+    @media (max-width:768px){
+      .navbar{ flex-wrap:wrap; gap:10px; }
+      .product-grid{ grid-template-columns:repeat(2,1fr); }
+      .categories{ grid-template-columns:repeat(4,1fr); }
+      .cart-drawer{ width:100%; }
+    }
+    @media (max-width:480px){
+      .categories{ grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">Flipkart</div>
+    <div class="search">
+      <input id="searchInput" type="text" placeholder="Search for products, brands and more" />
+      <button id="searchBtn">Search</button>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn">Login</button>
+      <button class="nav-btn">Become a Seller</button>
+      <div id="cartToggle" class="cart-icon">
+        🛒 <span>Cart</span>
+        <span id="cartBadge" class="badge">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories -->
+  <section class="categories" id="categories"></section>
+
+  <!-- Banner -->
+  <div class="banner">
+    <img src="https://images.unsplash.com/photo-1515165562835-c4c7b052f2d2?q=80&w=1600&auto=format&fit=crop" alt="Sale banner">
+  </div>
+
+  <!-- Product section -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">Deals of the Day</div>
+      <button class="nav-btn" id="resetFilter">Clear search</button>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <!-- Cart drawer -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <strong>Your Cart</strong>
+      <button class="nav-btn" id="closeCart">Close</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button class="checkout">Place Order</button>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>About</h4>
+        <a href="#">Contact Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Flipkart Stories</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="#">Payments</a>
+        <a href="#">Shipping</a>
+        <a href="#">Cancellation & Returns</a>
+      </div>
+      <div>
+        <h4>Policy</h4>
+        <a href="#">Return Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Security</a>
+      </div>
+      <div>
+        <h4>Social</h4>
+        <a href="#">Facebook</a>
+        <a href="#">Twitter</a>
+        <a href="#">YouTube</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Dummy categories
+    const CATEGORIES = [
+      { name:'Mobiles', img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=200&auto=format&fit=crop' },
+      { name:'Fashion', img:'https://images.unsplash.com/photo-1520975922200-7dcdedc8d4c3?q=80&w=200&auto=format&fit=crop' },
+      { name:'Electronics', img:'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=200&auto=format&fit=crop' },
+      { name:'Home', img:'https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=200&auto=format&fit=crop' },
+      { name:'Appliances', img:'https://images.unsplash.com/photo-1586201375754-1421e0aa2d72?q=80&w=200&auto=format&fit=crop' },
+      { name:'Beauty', img:'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=200&auto=format&fit=crop' },
+      { name:'Toys', img:'https://images.unsplash.com/photo-1604881980920-6b0a7f6a1e0e?q=80&w=200&auto=format&fit=crop' },
+      { name:'Grocery', img:'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=200&auto=format&fit=crop' },
+    ];
+
+    // Dummy products
+    const PRODUCTS = [
+      { id:1, title:'Samsung Galaxy M14 5G', price:12999, mrp:15999, off:19, rating:4.2, category:'Mobiles',
+        img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=600&auto=format&fit=crop' },
+      { id:2, title:'Apple AirPods (2nd Gen)', price:8999, mrp:12999, off:31, rating:4.6, category:'Electronics',
+        img:'https://images.unsplash.com/photo-1518441902113-c1d3c4e0a4a1?q=80&w=600&auto=format&fit=crop' },
+      { id:3, title:'Men’s Running Shoes', price:1499, mrp:2999, off:50, rating:4.1, category:'Fashion',
+        img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=600&auto=format&fit=crop' },
+      { id:4, title:'Mi Smart LED TV 43"', price:26999, mrp:32999, off:18, rating:4.4, category:'Appliances',
+        img:'https://images.unsplash.com/photo-1587300003388-59208cc962cb?q=80&w=600&auto=format&fit=crop' },
+      { id:5, title:'Ceramic Dinner Set (24 pcs)', price:1999, mrp:3499, off:43, rating:4.0, category:'Home',
+        img:'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=600&auto=format&fit=crop' },
+      { id:6, title:'Kids Building Blocks', price:799, mrp:1299, off:38, rating:4.3, category:'Toys',
+        img:'https://images.unsplash.com/photo-1589738439691-9b1fba9b2f2f?q=80&w=600&auto=format&fit=crop' },
+      { id:7, title:'Face Serum Vitamin C', price:499, mrp:899, off:44, rating:4.2, category:'Beauty',
+        img:'https://images.unsplash.com/photo-1611930022073-b7f3e6c5c9c8?q=80&w=600&auto=format&fit=crop' },
+      { id:8, title:'Organic Basmati Rice 5kg', price:699, mrp:999, off:30, rating:4.5, category:'Grocery',
+        img:'https://images.unsplash.com/photo-1604908554028-5e3d3bdc1f1b?q=80&w=600&auto=format&fit=crop' },
+      { id:9, title:'Bluetooth Soundbar', price:3499, mrp:4999, off:30, rating:4.1, category:'Electronics',
+        img:'https://images.unsplash.com/photo-1518441902113-c1d3c4e0a4a1?q=80&w=600&auto=format&fit=crop' },
+      { id:10, title:'Cotton Bedsheet Set', price:899, mrp:1499, off:40, rating:4.0, category:'Home',
+        img:'https://images.unsplash.com/photo-1505691938895-1758d7feb511?q=80&w=600&auto=format&fit=crop' },
+    ];
+
+    // State
+    let cart = [];
+
+    // Elements
+    const categoriesEl = document.getElementById('categories');
+    const productGridEl = document.getElementById('productGrid');
+    const cartDrawerEl = document.getElementById('cartDrawer');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartBadgeEl = document.getElementById('cartBadge');
+    const cartToggleEl = document.getElementById('cartToggle');
+    const closeCartEl = document.getElementById('closeCart');
+    const searchInputEl = document.getElementById('searchInput');
+    const searchBtnEl = document.getElementById('searchBtn');
+    const resetFilterEl = document.getElementById('resetFilter');
+
+    // Render categories
+    function renderCategories(){
+      categoriesEl.innerHTML = CATEGORIES.map(c => `
+        <div class="cat" data-cat="${c.name}">
+          <img src="${c.img}" alt="${c.name}">
+          <div>${c.name}</div>
+        </div>
+      `).join('');
+      categoriesEl.querySelectorAll('.cat').forEach(el=>{
+        el.addEventListener('click', ()=>{
+          const cat = el.dataset.cat;
+          renderProducts(PRODUCTS.filter(p=>p.category===cat));
+        });
+      });
+    }
+
+    // Render products
+    function renderProducts(list){
+      productGridEl.innerHTML = list.map(p=>`
+        <div class="card">
+          <div class="thumb"><img src="${p.img}" alt="${p.title}"></div>
+          <div class="info">
+            <div class="title">${p.title}</div>
+            <div class="rating">★ ${p.rating}</div>
+            <div class="price-row">
+              <div class="price">₹${p.price}</div>
+              <div class="mrp">₹${p.mrp}</div>
+              <div class="off">${p.off}% off</div>
+            </div>
+            <button class="add-btn" data-id="${p.id}">Add to cart</button>
+          </div>
+        </div>
+      `).join('');
+      productGridEl.querySelectorAll('.add-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = Number(btn.dataset.id);
+          addToCart(id);
+        });
+      });
+    }
+
+    // Cart logic
+    function addToCart(id){
+      const product = PRODUCTS.find(p=>p.id===id);
+      const existing = cart.find(c=>c.id===id);
+      if(existing){ existing.qty += 1; }
+      else{ cart.push({ ...product, qty:1 }); }
+      updateCartUI();
+      openCart();
+    }
+    function removeFromCart(id){
+      cart = cart.filter(c=>c.id!==id);
+      updateCartUI();
+    }
+    function changeQty(id, delta){
+      const item = cart.find(c=>c.id===id);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty<=0) removeFromCart(id);
+      updateCartUI();
+    }
+    function cartTotal(){
+      return cart.reduce((sum,i)=>sum + i.price*i.qty, 0);
+    }
+    function updateCartUI(){
+      cartItemsEl.innerHTML = cart.length ? cart.map(i=>`
+        <div class="cart-item">
+          <img src="${i.img}" alt="${i.title}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;">
+          <div>
+            <div style="font-weight:600">${i.title}</div>
+            <div style="color:${i.off>0?'#2ecc71':'#212121'};font-size:12px">${i.off}% off</div>
+            <div class="qty">
+              <button onclick="changeQty(${i.id},-1)">-</button>
+              <span>${i.qty}</span>
+              <button onclick="changeQty(${i.id},1)">+</button>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:700">₹${i.price*i.qty}</div>
+            <button class="nav-btn" style="margin-top:6px" onclick="removeFromCart(${i.id})">Remove</button>
+          </div>
+        </div>
+      `).join('') : `<div style="color:#555">Your cart is empty.</div>`;
+      cartTotalEl.textContent = `₹${cartTotal()}`;
+      cartBadgeEl.textContent = cart.reduce((sum,i)=>sum+i.qty,0);
+    }
+
+    // Drawer controls
+    function openCart(){ cartDrawerEl.classList.add('open'); }
+    function closeCart(){ cartDrawerEl.classList.remove('open'); }
+    cartToggleEl.addEventListener('click', openCart);
+    closeCartEl.addEventListener('click', closeCart);
+
+    // Search
+    function applySearch(){
+      const q = searchInputEl.value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p =>
+        p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      );
+      renderProducts(filtered);
+    }
+    searchBtnEl.addEventListener('click', applySearch);
+    searchInputEl.addEventListener('keydown', e=>{ if(e.key==='Enter') applySearch(); });
+    resetFilterEl.addEventListener('click', ()=>{
+      searchInputEl.value = '';
+      renderProducts(PRODUCTS);
+    });
+
+    // Init
+    renderCategories();
+    renderProducts(PRODUCTS);
+
+    // Expose for inline onclick (simple demo)
+    window.changeQty = changeQty;
+    window.removeFromCart = removeFromCart;
+  </script>
+</body>
+</html>
